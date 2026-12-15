@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "20261215f"; // bump to make browsers fetch new files
+  const VERSION = "20261215g"; // bump to make browsers fetch new files
   const W = 1254; // the scene image is 1254 x 1254
   const IMG = `assets/terrapin-station.jpg?v=${VERSION}`;
   const CONFIG = window.OKEBA_CONFIG || {};
@@ -26,6 +26,10 @@
       shape: [[185,839],[174,846],[172,851],[172,859],[161,868],[155,868],[151,873],[149,885],[144,895],[146,916],[143,923],[135,927],[130,932],[126,941],[127,952],[133,958],[161,962],[178,953],[202,958],[200,955],[201,950],[213,952],[221,945],[231,943],[235,940],[240,940],[244,946],[251,946],[263,963],[278,1004],[285,1038],[285,1046],[291,1065],[294,1091],[297,1093],[303,1093],[305,1089],[304,1073],[309,1072],[312,1079],[314,1079],[315,1076],[305,1035],[300,1026],[300,1018],[284,978],[277,964],[263,946],[266,934],[264,924],[259,920],[253,920],[251,918],[249,907],[242,901],[242,872],[240,870],[230,868],[228,859],[229,851],[225,843],[221,843],[207,837]],
     },
     {
+      id: "venue", name: "Live", href: "stage/", label: [1068, 846], layer: "heron",
+      shape: [[1082,852],[1074,858],[1054,866],[1052,869],[1069,864],[1089,865],[1089,871],[1085,873],[1081,879],[1081,890],[1084,903],[1089,911],[1093,912],[1096,917],[1100,917],[1111,931],[1115,933],[1119,945],[1115,971],[1108,989],[1115,976],[1121,954],[1120,939],[1125,938],[1131,948],[1132,960],[1129,970],[1129,989],[1125,999],[1128,999],[1131,981],[1131,968],[1135,953],[1130,942],[1130,937],[1135,936],[1149,938],[1152,942],[1160,944],[1163,947],[1167,947],[1168,944],[1166,936],[1161,928],[1148,915],[1144,907],[1127,892],[1113,885],[1104,885],[1097,891],[1093,891],[1090,887],[1090,881],[1098,871],[1098,857],[1089,852]],
+    },
+    {
       id: "play", name: "Play", action: "play", label: [615, 1128],
       shape: [[571,1148],[575,1140],[588,1134],[605,1131],[620,1132],[635,1133],[648,1136],[658,1143],[659,1152],[650,1159],[635,1163],[615,1164],[595,1163],[580,1159],[572,1154]],
     },
@@ -41,6 +45,7 @@
     // The shrine always draws as a layer: it was moved down into the rice pond
     // above the heron (home), and its old spot is painted out of the picture.
     { id: "shrine",   side: "right", box: [1038, 444, 181, 282],   margin: -6,  scale: 0.78, anchor: "bottom", home: { x: 975, y: 548, k: 1 } },
+    { id: "heron",    side: "right", box: [1035, 830, 160, 170],   margin: 4,   scale: 0.8,  anchor: "bottom" },
     { id: "fountain", side: "left",  box: [82, 817, 271, 301], margin: -10, scale: 0.85, anchor: "bottom" },
   ];
   // Horizontal center that phone screens crop around (the dancing turtles)
@@ -61,7 +66,6 @@
   const labelsEl = $("#labels");
   const edgeTabsEl = $("#edge-tabs");
   const bar = document.querySelector(".bar");
-  const toastEl = $("#toast");
 
   let scale = 1, marginL = 0, marginT = 0;
 
@@ -375,14 +379,7 @@
     viewport.classList.remove("dragging");
   });
 
-  // ---------- Toast ----------
-  let toastTimer;
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
-  }
+  const toast = window.OKEBA_BAR.toast;
 
   // ---------- Music: the big lily pad is the play button ----------
   const audio = $("#audio");
@@ -417,58 +414,6 @@
   }
   setPlaying(false);
   if (song.title) padSpot.group.setAttribute("aria-label", `Play ${song.title}`);
-
-  // ---------- Social links ----------
-  const ICONS = {
-    instagram: '<svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 5.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>',
-    spotify: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1 .25c-2.8-1.7-6.3-2.1-10.4-1.1a.75.75 0 1 1-.35-1.46c4.5-1 8.4-.6 11.5 1.3.35.2.46.66.25 1.01zm1.3-2.9a.94.94 0 0 1-1.28.3c-3.2-2-8.1-2.5-11.9-1.4a.94.94 0 1 1-.55-1.8c4.3-1.3 9.7-.7 13.4 1.6.44.27.58.85.32 1.3zm.1-3c-3.9-2.3-10.2-2.5-13.9-1.4a1.12 1.12 0 1 1-.65-2.15c4.2-1.3 11.2-1 15.6 1.6a1.12 1.12 0 0 1-1.05 1.95z"/></svg>',
-    linktree: '<svg viewBox="0 0 24 24"><path d="M13.7 5.9l3.4-3.5 2 2-3.6 3.4h5.1v2.8h-5.1l3.6 3.5-2 2-4.9-4.9-4.9 4.9-2-2 3.6-3.5H3.8V7.8h5.1L5.3 4.4l2-2 3.4 3.5V.8h3v5.1zm-3 9.4h3v7.9h-3v-7.9z"/></svg>',
-    bandcamp: '<svg viewBox="0 0 24 24"><path d="M0 18.75l7.44-13.5H24l-7.44 13.5z"/></svg>',
-    youtube: '<svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></svg>',
-  };
-  const NAMES = { instagram: "Instagram", linktree: "Linktree", spotify: "Spotify", bandcamp: "Bandcamp", youtube: "YouTube" };
-  const socials = CONFIG.socials || {};
-  const anySet = Object.values(socials).some(Boolean);
-  const socialsEl = $("#socials");
-  Object.keys(ICONS).forEach((k) => {
-    const url = socials[k];
-    if (anySet && !url) return; // once real links exist, hide the empty ones
-    const a = document.createElement("a");
-    a.href = url || "#";
-    a.innerHTML = ICONS[k];
-    a.setAttribute("aria-label", `OKEBA on ${NAMES[k]}`);
-    a.title = NAMES[k];
-    if (url) { a.target = "_blank"; a.rel = "noopener"; }
-    else a.addEventListener("click", (e) => { e.preventDefault(); toast(`${NAMES[k]} link coming soon`); });
-    socialsEl.appendChild(a);
-  });
-
-  // ---------- Email signup ----------
-  const joinBtn = $("#join");
-  const panel = $("#signup");
-  const form = $("#signup-form");
-  const input = $("#signup-email");
-  const msg = $("#signup-msg");
-  const signup = CONFIG.signup || {};
-  input.name = signup.emailField || "email";
-  if (signup.action) form.action = signup.action;
-
-  function openPanel(open) {
-    panel.hidden = !open;
-    joinBtn.setAttribute("aria-expanded", String(open));
-    if (open) setTimeout(() => input.focus(), 30);
-  }
-  joinBtn.addEventListener("click", () => openPanel(panel.hidden));
-  panel.querySelector(".signup-close").addEventListener("click", () => openPanel(false));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") openPanel(false); });
-  form.addEventListener("submit", (e) => {
-    if (!signup.action) {
-      e.preventDefault();
-      msg.textContent = "The mailing list opens soon. Check back!";
-      return;
-    }
-    msg.textContent = "Almost there! Confirm in the new tab.";
-  });
 
   // ---------- Go ----------
   const img = document.querySelector(".scene-img");

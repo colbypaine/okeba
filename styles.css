@@ -303,3 +303,13 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Stage page ---------- */
+.stage-view { overflow: hidden; cursor: default; background: #2a1020; }
+.stage-view + .back-pill, .back-pill {
+  position: fixed; top: max(12px, env(safe-area-inset-top)); left: 12px; z-index: 6;
+  padding: 6px 12px 7px; border-radius: 999px;
+  background: rgba(29, 20, 16, .8); border: 1.5px solid var(--gold);
+  color: var(--cream); font: 700 14px/1 var(--font); text-decoration: none;
+}
+.back-pill:hover { color: var(--gold); }
