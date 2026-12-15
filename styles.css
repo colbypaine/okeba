@@ -151,9 +151,13 @@ html, body {
 }
 .label.on { opacity: 1; transform: translate(-50%, -100%) translateY(0); }
 
+.label.below { transform: translate(-50%, 0) translateY(-6px); }
+.label.below.on { transform: translate(-50%, 0); }
+
 /* Touch screens have no hover: keep every label showing with a soft pulse */
 @media (hover: none) {
   .label { opacity: 1; transform: translate(-50%, -100%); font-size: 14px; padding: 5px 11px 6px; }
+  .label.below { transform: translate(-50%, 0); font-size: 12px; padding: 4px 8px 5px; }
   .hotspots a .hs-halo { animation: breathe 3.2s ease-in-out infinite; }
   .hotspots a .hs-lit { animation: breathe-lit 3.2s ease-in-out infinite; }
 }
