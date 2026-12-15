@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "20261215c"; // bump to make browsers fetch new files
+  const VERSION = "20261215d"; // bump to make browsers fetch new files
   const W = 1254; // the scene image is 1254 x 1254
   const IMG = `assets/terrapin-station.jpg?v=${VERSION}`;
   const CONFIG = window.OKEBA_CONFIG || {};
@@ -34,7 +34,6 @@
   const LAYERS = [
     { id: "volcano",  side: "left",  box: [110, 205, 460, 140],  margin: -110, scale: 1,    anchor: "top" },
     { id: "palace",   side: "right", box: [840, 84, 374, 288],   margin: -10, scale: 0.8,  anchor: "top" },
-    { id: "gate",     side: "left",  box: [40, 382, 230, 398],     margin: -8,  scale: 0.72, anchor: "bottom", dy: 10 },
     // The shrine always draws as a layer: it was moved down into the rice pond
     // above the heron (home), and its old spot is painted out of the picture.
     { id: "shrine",   side: "right", box: [1038, 444, 181, 282],   margin: -6,  scale: 0.78, anchor: "bottom", home: { x: 975, y: 548, k: 1 } },
@@ -46,7 +45,7 @@
   // On tall screens the frame stays inside this band, so the edge pieces are
   // either fully off screen (and slide in as layers) or not moved at all.
   // That way a piece never shows twice.
-  const NARROW_BAND = [355, 1036];
+  const NARROW_BAND = [355, 1254];
 
   // Area that should be on screen at the start: logo in the sky + every link.
   const CONTENT = { x0: 90, y0: 70, x1: 1218, y1: 1118 };
@@ -246,25 +245,29 @@
     viewport.classList.toggle("narrow", narrow);
 
     if (narrow) {
+      // fit the whole height of the picture above the bar: no scrolling
       const band = NARROW_BAND[1] - NARROW_BAND[0];
-      const frameW = Math.min((vw * W) / vh, band);
+      const frameW = Math.min((vw * W) / ah, band);
       scale = vw / frameW;
       const x0 = Math.min(Math.max(FOCUS_X - frameW / 2, NARROW_BAND[0]), NARROW_BAND[1] - frameW);
       arrange([x0, x0 + frameW]);
       const size = Math.round(W * scale);
+      const fits = size <= ah + 1;
+      viewport.classList.toggle("fit", fits);
       marginL = -Math.round(x0 * scale);
       marginT = 0;
       Object.assign(scene.style, {
         width: size + "px", height: size + "px",
         marginLeft: marginL + "px", marginRight: "0px", marginTop: "0px",
-        marginBottom: bar.offsetHeight + "px",
+        marginBottom: fits ? "0px" : bar.offsetHeight + "px",
       });
       viewport.scrollLeft = 0;
-      viewport.scrollTop = (focus ? focus[1] : 650) * scale - ah / 2;
+      viewport.scrollTop = fits ? 0 : (focus ? focus[1] : 650) * scale - ah / 2;
       updateEdgeTabs();
       return;
     }
 
+    viewport.classList.remove("fit");
     arrange(null);
     const cover = Math.max(vw / W, vh / W);
     const fitContent = Math.min(vw / (CONTENT.x1 - CONTENT.x0), ah / (CONTENT.y1 - CONTENT.y0));
@@ -376,7 +379,7 @@
   const audio = $("#audio");
   const playBtn = $("#play");
   const song = CONFIG.song || {};
-  playBtn.querySelector(".song-title").textContent = song.title ? `· ${song.title}` : "";
+  if (song.title) playBtn.title = song.title;
 
   function setPlaying(p) {
     playBtn.classList.toggle("playing", p);
