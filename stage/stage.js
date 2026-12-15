@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "20261215h";
+  const VERSION = "20261215i";
   const CONFIG = window.OKEBA_CONFIG || {};
 
   // Two drawings of the same venue: one for wide screens, one for tall ones.
