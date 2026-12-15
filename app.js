@@ -1,8 +1,9 @@
 (() => {
   "use strict";
 
+  const VERSION = "20261215c"; // bump to make browsers fetch new files
   const W = 1254; // the scene image is 1254 x 1254
-  const IMG = "assets/terrapin-station.jpg";
+  const IMG = `assets/terrapin-station.jpg?v=${VERSION}`;
   const CONFIG = window.OKEBA_CONFIG || {};
 
   // Clickable spots, traced in image pixels.
@@ -94,7 +95,7 @@
   LAYERS.forEach((L) => {
     const img = document.createElement("img");
     img.className = "layer";
-    img.src = `assets/layers/${L.id}.png`;
+    img.src = `assets/layers/${L.id}.png?v=${VERSION}`;
     img.alt = "";
     img.draggable = false;
     img.hidden = true;
@@ -129,7 +130,7 @@
     // light up the piece itself: its layer cut-out if it has one, else the picture
     const LL = s.layer && LAYERS.find((l) => l.id === s.layer);
     lit.appendChild(LL
-      ? el("image", { href: `assets/layers/${LL.id}.png`, x: LL.box[0], y: LL.box[1], width: LL.box[2], height: LL.box[3], class: "hs-lit" })
+      ? el("image", { href: `assets/layers/${LL.id}.png?v=${VERSION}`, x: LL.box[0], y: LL.box[1], width: LL.box[2], height: LL.box[3], class: "hs-lit" })
       : el("image", { href: IMG, width: W, height: W, class: "hs-lit" }));
     a.appendChild(lit);
     a.appendChild(el("path", { d, class: "hs-hit" }));
