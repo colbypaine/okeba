@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "20261215d"; // bump to make browsers fetch new files
+  const VERSION = "20261215e"; // bump to make browsers fetch new files
   const W = 1254; // the scene image is 1254 x 1254
   const IMG = `assets/terrapin-station.jpg?v=${VERSION}`;
   const CONFIG = window.OKEBA_CONFIG || {};
@@ -24,6 +24,10 @@
     {
       id: "story", name: "Our Story", href: "story/", label: [195, 830], layer: "fountain",
       shape: [[185,839],[174,846],[172,851],[172,859],[161,868],[155,868],[151,873],[149,885],[144,895],[146,916],[143,923],[135,927],[130,932],[126,941],[127,952],[133,958],[161,962],[178,953],[202,958],[200,955],[201,950],[213,952],[221,945],[231,943],[235,940],[240,940],[244,946],[251,946],[263,963],[278,1004],[285,1038],[285,1046],[291,1065],[294,1091],[297,1093],[303,1093],[305,1089],[304,1073],[309,1072],[312,1079],[314,1079],[315,1076],[305,1035],[300,1026],[300,1018],[284,978],[277,964],[263,946],[266,934],[264,924],[259,920],[253,920],[251,918],[249,907],[242,901],[242,872],[240,870],[230,868],[228,859],[229,851],[225,843],[221,843],[207,837]],
+    },
+    {
+      id: "play", name: "▶ Play", action: "play", label: [615, 1128],
+      shape: [[571,1148],[575,1140],[588,1134],[605,1131],[620,1132],[635,1133],[648,1136],[658,1143],[659,1152],[650,1159],[635,1163],[615,1164],[595,1163],[580,1159],[572,1154]],
     },
   ];
 
@@ -48,7 +52,7 @@
   const NARROW_BAND = [355, 1254];
 
   // Area that should be on screen at the start: logo in the sky + every link.
-  const CONTENT = { x0: 90, y0: 70, x1: 1218, y1: 1118 };
+  const CONTENT = { x0: 90, y0: 70, x1: 1218, y1: 1172 };
 
   const $ = (s) => document.querySelector(s);
   const viewport = $("#viewport");
@@ -123,7 +127,8 @@
     clip.appendChild(el("path", { d }));
     defs.appendChild(clip);
 
-    const a = el("a", { href: s.href, "aria-label": s.name });
+    const a = el("a", { href: s.href || "#", "aria-label": s.name });
+    if (s.action) a.setAttribute("role", "button");
     a.appendChild(el("path", { d, class: "hs-halo", filter: "url(#glow)" }));
     const lit = el("g", { "clip-path": `url(#clip-${s.id})` });
     // light up the piece itself: its layer cut-out if it has one, else the picture
@@ -138,7 +143,7 @@
 
     const lab = document.createElement("a");
     lab.className = "label";
-    lab.href = s.href;
+    lab.href = s.href || "#";
     lab.textContent = s.name;
     lab.tabIndex = -1; // the shape itself is the keyboard stop
     labelsEl.appendChild(lab);
@@ -155,12 +160,16 @@
 
     const tab = document.createElement("a");
     tab.className = "edge-tab";
-    tab.href = s.href;
+    tab.href = s.href || "#";
     tab.hidden = true;
     tab.innerHTML = `<span class="arrow"></span><span class="txt"></span>`;
     tab.querySelector(".txt").textContent = s.name;
     edgeTabsEl.appendChild(tab);
     s.tab = tab;
+
+    if (s.action === "play") {
+      [a, lab, tab].forEach((n) => n.addEventListener("click", (e) => { e.preventDefault(); togglePlay(); }));
+    }
   });
 
   // Put every layer, hotspot and label where it belongs for this frame.
@@ -375,16 +384,18 @@
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
   }
 
-  // ---------- Music button ----------
+  // ---------- Music: the big lily pad is the play button ----------
   const audio = $("#audio");
-  const playBtn = $("#play");
   const song = CONFIG.song || {};
-  if (song.title) playBtn.title = song.title;
+  const padSpot = SPOTS.find((s) => s.action === "play");
 
   function setPlaying(p) {
-    playBtn.classList.toggle("playing", p);
-    playBtn.querySelector(".play-state").textContent = p ? "Pause" : "Play";
-    playBtn.setAttribute("aria-label", p ? "Pause song" : "Play song");
+    const txt = p ? "❚❚ Pause" : "▶ Play";
+    padSpot.labelEl.textContent = txt;
+    padSpot.tab.querySelector(".txt").textContent = txt;
+    padSpot.group.setAttribute("aria-label", p ? "Pause song" : "Play song");
+    padSpot.group.classList.toggle("playing", p);
+    padSpot.labelEl.classList.toggle("playing", p);
   }
   function songMissing() {
     setPlaying(false);
@@ -393,7 +404,7 @@
   }
   audio.addEventListener("error", () => { if (audio.getAttribute("src")) songMissing(); });
   audio.addEventListener("ended", () => setPlaying(false));
-  playBtn.addEventListener("click", () => {
+  function togglePlay() {
     if (!song.src) return songMissing();
     if (!audio.getAttribute("src")) audio.src = song.src;
     if (audio.paused) {
@@ -402,7 +413,8 @@
       audio.pause();
       setPlaying(false);
     }
-  });
+  }
+  if (song.title) padSpot.group.setAttribute("aria-label", `Play ${song.title}`);
 
   // ---------- Social links ----------
   const ICONS = {
