@@ -13,7 +13,8 @@ window.OKEBA_CONFIG = {
   // Social links. Leave one as "" to hide that icon.
   // (While these are all "", placeholder icons show so you can see the layout.)
   socials: {
-    instagram: "",
+    instagram: "https://www.instagram.com/okebagram",
+    linktree: "https://linktr.ee/okebamusic",
     spotify: "",
     bandcamp: "",
     youtube: "",

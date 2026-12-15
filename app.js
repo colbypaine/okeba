@@ -9,22 +9,40 @@
   // label: [x, y] is where the label's bottom-center sits.
   const SPOTS = [
     {
-      id: "music", name: "Music", href: "music/", label: [560, 628],
-      shape: [[512,680],[530,655],[565,636],[594,638],[598,656],[582,668],[612,700],[603,730],[602,765],[577,777],[556,758],[546,777],[524,777],[513,740]],
+      id: "music", name: "Music", href: "music/", label: [560, 626],
+      shape: [[593,637],[577,635],[565,641],[561,652],[558,655],[534,664],[532,668],[520,679],[519,684],[512,690],[514,692],[513,706],[511,710],[511,717],[513,721],[512,733],[520,748],[527,755],[529,774],[532,776],[531,781],[540,777],[553,777],[558,775],[556,773],[556,768],[563,766],[568,758],[572,758],[581,770],[587,770],[590,773],[602,772],[608,769],[605,765],[600,764],[590,747],[581,737],[584,721],[586,719],[587,708],[592,698],[592,686],[580,665],[580,659],[592,650],[592,645],[595,642]],
     },
     {
-      id: "shows", name: "Shows", href: "shows/", label: [705, 586],
-      shape: [[633,642],[665,630],[688,610],[693,590],[742,596],[727,625],[742,660],[748,700],[762,735],[732,742],[717,787],[693,787],[693,752],[663,732],[653,690],[668,660]],
+      id: "shows", name: "Shows", href: "shows/", label: [712, 584],
+      shape: [[723,597],[718,601],[712,602],[698,621],[686,621],[675,642],[669,642],[661,636],[652,633],[648,633],[644,636],[633,637],[639,642],[640,650],[649,659],[663,661],[663,665],[658,673],[656,683],[656,706],[662,716],[663,722],[677,738],[692,746],[704,748],[704,752],[699,758],[696,767],[697,780],[704,786],[711,786],[713,784],[721,751],[725,742],[737,728],[743,706],[743,695],[734,671],[728,662],[717,652],[717,637],[724,617],[719,600],[726,599],[729,601]],
     },
     {
-      id: "merch", name: "Merch", href: "merch/", label: [1138, 446],
-      shape: [[1140,450],[1157,485],[1212,555],[1200,567],[1186,567],[1191,620],[1206,705],[1201,727],[1079,727],[1073,702],[1093,640],[1097,567],[1048,555],[1123,485]],
+      id: "merch", name: "Merch", href: "merch/", label: [1142, 452], layer: "shrine",
+      shape: [[1142,456],[1150,480],[1160,500],[1200,538],[1207,560],[1192,572],[1192,650],[1202,660],[1204,714],[1086,714],[1088,660],[1098,650],[1103,572],[1050,562],[1058,540],[1125,500],[1135,480]],
     },
     {
-      id: "story", name: "Our Story", href: "story/", label: [190, 836],
-      shape: [[128,870],[175,838],[232,843],[267,918],[332,973],[327,1063],[342,1100],[300,1112],[278,1072],[220,1072],[103,1052],[98,970],[123,950],[123,910]],
+      id: "story", name: "Our Story", href: "story/", label: [195, 830], layer: "fountain",
+      shape: [[185,839],[174,846],[172,851],[172,859],[161,868],[155,868],[151,873],[149,885],[144,895],[146,916],[143,923],[135,927],[130,932],[126,941],[127,952],[133,958],[161,962],[178,953],[202,958],[200,955],[201,950],[213,952],[221,945],[231,943],[235,940],[240,940],[244,946],[251,946],[263,963],[278,1004],[285,1038],[285,1046],[291,1065],[294,1091],[297,1093],[303,1093],[305,1089],[304,1073],[309,1072],[312,1079],[314,1079],[315,1076],[305,1035],[300,1026],[300,1018],[284,978],[277,964],[263,946],[266,934],[264,924],[259,920],[253,920],[251,918],[249,907],[242,901],[242,872],[240,870],[230,868],[228,859],[229,851],[225,843],[221,843],[207,837]],
     },
   ];
+
+  // Diorama layers: cut-outs of the pieces at the edges of the picture.
+  // On a tall phone screen, any piece that would fall outside the frame
+  // slides in from its side (and shrinks a little) so it stays in view.
+  // box: [x, y, w, h] in image pixels. scale/dy apply only when moved.
+  const LAYERS = [
+    { id: "volcano",  side: "left",  box: [110, 205, 460, 140],  margin: -110, scale: 1,    anchor: "top" },
+    { id: "palace",   side: "right", box: [840, 84, 374, 288],   margin: -10, scale: 0.8,  anchor: "top" },
+    { id: "gate",     side: "left",  box: [40, 382, 230, 398],     margin: -8,  scale: 0.72, anchor: "bottom", dy: 10 },
+    { id: "shrine",   side: "right", box: [1038, 444, 181, 282],   margin: -6,  scale: 0.78, anchor: "bottom", dy: 75 },
+    { id: "fountain", side: "left",  box: [82, 817, 271, 301], margin: -10, scale: 0.85, anchor: "bottom" },
+  ];
+  // Horizontal center that phone screens crop around (the dancing turtles)
+  const FOCUS_X = 640;
+  // On tall screens the frame stays inside this band, so the edge pieces are
+  // either fully off screen (and slide in as layers) or not moved at all.
+  // That way a piece never shows twice.
+  const NARROW_BAND = [355, 1036];
 
   // Area that should be on screen at the start: logo in the sky + every link.
   const CONTENT = { x0: 90, y0: 70, x1: 1218, y1: 1118 };
@@ -63,18 +81,40 @@
 
   const defs = el("defs");
   const blur = el("filter", { id: "glow", x: "-30%", y: "-30%", width: "160%", height: "160%" });
-  blur.appendChild(el("feGaussianBlur", { stdDeviation: "7" }));
+  blur.appendChild(el("feGaussianBlur", { stdDeviation: "5" }));
   defs.appendChild(blur);
   svg.appendChild(defs);
 
-  const groups = {};
+  // ---------- Diorama layers ----------
+  const layerById = {};
+  const firstOverlay = svg; // layers sit between the picture and the hotspots
+  LAYERS.forEach((L) => {
+    const img = document.createElement("img");
+    img.className = "layer";
+    img.src = `assets/layers/${L.id}.png`;
+    img.alt = "";
+    img.draggable = false;
+    img.hidden = true;
+    scene.insertBefore(img, firstOverlay);
+    L.el = img;
+    L.place = null; // null = in its original spot (not drawn)
+    layerById[L.id] = L;
+  });
+
+  // map an image point through a spot's layer placement (if it moved)
+  function mapPoint(s, x, y) {
+    const L = s.layer && layerById[s.layer];
+    if (!L || !L.place) return [x, y];
+    const p = L.place;
+    return [p.x + (x - L.box[0]) * p.k, p.y + (y - L.box[1]) * p.k];
+  }
+
   const labels = {};
 
   SPOTS.forEach((s) => {
     const d = smoothPath(s.shape);
     const xs = s.shape.map((p) => p[0]), ys = s.shape.map((p) => p[1]);
     s.box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-    s.center = [(s.box.x0 + s.box.x1) / 2, (s.box.y0 + s.box.y1) / 2];
 
     const clip = el("clipPath", { id: `clip-${s.id}` });
     clip.appendChild(el("path", { d }));
@@ -87,17 +127,15 @@
     a.appendChild(lit);
     a.appendChild(el("path", { d, class: "hs-hit" }));
     svg.appendChild(a);
-    groups[s.id] = a;
+    s.group = a;
 
     const lab = document.createElement("a");
     lab.className = "label";
     lab.href = s.href;
     lab.textContent = s.name;
     lab.tabIndex = -1; // the shape itself is the keyboard stop
-    lab.style.left = (s.label[0] / W) * 100 + "%";
-    lab.style.top = (s.label[1] / W) * 100 + "%";
     labelsEl.appendChild(lab);
-    labels[s.id] = lab;
+    s.labelEl = lab;
 
     const on = () => { a.classList.add("on"); lab.classList.add("on"); };
     const off = () => { a.classList.remove("on"); lab.classList.remove("on"); };
@@ -118,10 +156,60 @@
     s.tab = tab;
   });
 
-  // ---------- Layout: fill the screen, keep every link findable ----------
+  // Put every layer, hotspot and label where it belongs for this frame.
+  // frame: [x0, x1] = the part of the picture (in image px) that is on screen.
+  function arrange(frame) {
+    LAYERS.forEach((L) => {
+      const [bx, by, bw, bh] = L.box;
+      let place = null;
+      if (frame) {
+        const lo = frame[0] + L.margin, hi = frame[1] - L.margin;
+        const out = L.side === "left" ? bx < lo : bx + bw > hi;
+        if (out) {
+          const k = L.scale;
+          const w = bw * k, h = bh * k;
+          const x = L.side === "left" ? lo : hi - w;
+          let y = L.anchor === "bottom" ? by + bh - h : by;
+          y += L.dy || 0;
+          place = { x, y, k };
+        }
+      }
+      L.place = place;
+      L.el.hidden = !place;
+      if (place) {
+        Object.assign(L.el.style, {
+          left: (place.x / W) * 100 + "%",
+          top: (place.y / W) * 100 + "%",
+          width: ((bw * place.k) / W) * 100 + "%",
+        });
+      }
+    });
+
+    SPOTS.forEach((s) => {
+      const L = s.layer && layerById[s.layer];
+      if (L && L.place) {
+        const p = L.place;
+        s.group.setAttribute("transform",
+          `translate(${p.x - L.box[0] * p.k} ${p.y - L.box[1] * p.k}) scale(${p.k})`);
+      } else {
+        s.group.removeAttribute("transform");
+      }
+      const [lx, ly] = mapPoint(s, s.label[0], s.label[1]);
+      s.labelEl.style.left = (lx / W) * 100 + "%";
+      s.labelEl.style.top = (ly / W) * 100 + "%";
+      const [x0, y0] = mapPoint(s, s.box.x0, s.box.y0);
+      const [x1, y1] = mapPoint(s, s.box.x1, s.box.y1);
+      s.vbox = { x0, y0, x1, y1 };
+      s.center = [(x0 + x1) / 2, (y0 + y1) / 2];
+    });
+  }
+
+  // ---------- Layout ----------
   function availHeight() {
     return window.innerHeight - bar.offsetHeight;
   }
+
+  let narrow = false;
 
   function layout(keepCenter) {
     const vw = viewport.clientWidth;
@@ -137,6 +225,32 @@
       ];
     }
 
+    // Tall screens (phones, portrait tablets): fill the height, never pan
+    // sideways, and slide the edge pieces into the frame instead.
+    narrow = vw / vh < 0.9;
+    viewport.classList.toggle("narrow", narrow);
+
+    if (narrow) {
+      const band = NARROW_BAND[1] - NARROW_BAND[0];
+      const frameW = Math.min((vw * W) / vh, band);
+      scale = vw / frameW;
+      const x0 = Math.min(Math.max(FOCUS_X - frameW / 2, NARROW_BAND[0]), NARROW_BAND[1] - frameW);
+      arrange([x0, x0 + frameW]);
+      const size = Math.round(W * scale);
+      marginL = -Math.round(x0 * scale);
+      marginT = 0;
+      Object.assign(scene.style, {
+        width: size + "px", height: size + "px",
+        marginLeft: marginL + "px", marginRight: "0px", marginTop: "0px",
+        marginBottom: bar.offsetHeight + "px",
+      });
+      viewport.scrollLeft = 0;
+      viewport.scrollTop = (focus ? focus[1] : 650) * scale - ah / 2;
+      updateEdgeTabs();
+      return;
+    }
+
+    arrange(null);
     const cover = Math.max(vw / W, vh / W);
     const fitContent = Math.min(vw / (CONTENT.x1 - CONTENT.x0), ah / (CONTENT.y1 - CONTENT.y0));
     // Show logo + all links when the screen shape allows it, but never
@@ -146,13 +260,12 @@
     const size = Math.round(W * scale);
     marginL = Math.max(0, Math.round((vw - size) / 2));
     marginT = Math.max(0, Math.round((vh - size) / 2));
-    scene.style.width = size + "px";
-    scene.style.height = size + "px";
-    scene.style.marginLeft = marginL + "px";
-    scene.style.marginTop = marginT + "px";
-    scene.style.marginRight = marginL + "px";
-    // room to scroll the bottom of the picture up past the bar
-    scene.style.marginBottom = bar.offsetHeight + "px";
+    Object.assign(scene.style, {
+      width: size + "px", height: size + "px",
+      marginLeft: marginL + "px", marginRight: marginL + "px", marginTop: marginT + "px",
+      // room to scroll the bottom of the picture up past the bar
+      marginBottom: bar.offsetHeight + "px",
+    });
 
     const target = focus || [(CONTENT.x0 + CONTENT.x1) / 2, (CONTENT.y0 + CONTENT.y1) / 2];
     viewport.scrollLeft = target[0] * scale + marginL - vw / 2;
@@ -160,7 +273,7 @@
     updateEdgeTabs();
   }
 
-  // ---------- Edge tabs for links panned out of view ----------
+  // ---------- Edge tabs for links scrolled out of view ----------
   function updateEdgeTabs() {
     const vw = viewport.clientWidth;
     const ah = availHeight();
@@ -169,8 +282,8 @@
 
     SPOTS.forEach((s) => {
       const toScreen = (x, y) => [x * scale + marginL - sl, y * scale + marginT - st];
-      const [bx0, by0] = toScreen(s.box.x0, s.box.y0);
-      const [bx1, by1] = toScreen(s.box.x1, s.box.y1);
+      const [bx0, by0] = toScreen(s.vbox.x0, s.vbox.y0);
+      const [bx1, by1] = toScreen(s.vbox.x1, s.vbox.y1);
       const visW = Math.max(0, Math.min(bx1, vw) - Math.max(bx0, 0));
       const visH = Math.max(0, Math.min(by1, ah) - Math.max(by0, 0));
       const shown = (visW * visH) / ((bx1 - bx0) * (by1 - by0));
@@ -220,7 +333,7 @@
       viewport.classList.add("dragging");
     }
     if (drag.moved) {
-      viewport.scrollLeft = drag.sl - dx;
+      if (!narrow) viewport.scrollLeft = drag.sl - dx;
       viewport.scrollTop = drag.st - dy;
     }
   });
@@ -277,10 +390,11 @@
   const ICONS = {
     instagram: '<svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 5.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>',
     spotify: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1 .25c-2.8-1.7-6.3-2.1-10.4-1.1a.75.75 0 1 1-.35-1.46c4.5-1 8.4-.6 11.5 1.3.35.2.46.66.25 1.01zm1.3-2.9a.94.94 0 0 1-1.28.3c-3.2-2-8.1-2.5-11.9-1.4a.94.94 0 1 1-.55-1.8c4.3-1.3 9.7-.7 13.4 1.6.44.27.58.85.32 1.3zm.1-3c-3.9-2.3-10.2-2.5-13.9-1.4a1.12 1.12 0 1 1-.65-2.15c4.2-1.3 11.2-1 15.6 1.6a1.12 1.12 0 0 1-1.05 1.95z"/></svg>',
+    linktree: '<svg viewBox="0 0 24 24"><path d="M13.7 5.9l3.4-3.5 2 2-3.6 3.4h5.1v2.8h-5.1l3.6 3.5-2 2-4.9-4.9-4.9 4.9-2-2 3.6-3.5H3.8V7.8h5.1L5.3 4.4l2-2 3.4 3.5V.8h3v5.1zm-3 9.4h3v7.9h-3v-7.9z"/></svg>',
     bandcamp: '<svg viewBox="0 0 24 24"><path d="M0 18.75l7.44-13.5H24l-7.44 13.5z"/></svg>',
     youtube: '<svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></svg>',
   };
-  const NAMES = { instagram: "Instagram", spotify: "Spotify", bandcamp: "Bandcamp", youtube: "YouTube" };
+  const NAMES = { instagram: "Instagram", linktree: "Linktree", spotify: "Spotify", bandcamp: "Bandcamp", youtube: "YouTube" };
   const socials = CONFIG.socials || {};
   const anySet = Object.values(socials).some(Boolean);
   const socialsEl = $("#socials");

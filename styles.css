@@ -33,6 +33,15 @@ html, body {
   cursor: grab;
 }
 .viewport::-webkit-scrollbar { display: none; }
+.viewport.narrow { overflow-x: hidden; touch-action: pan-y; }
+
+.layer {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.layer[hidden] { display: none; }
 .viewport.dragging { cursor: grabbing; }
 .viewport.dragging .scene { pointer-events: none; }
 
@@ -56,9 +65,9 @@ html, body {
 /* ---------- Logo in the sky ---------- */
 .logo {
   position: absolute;
-  left: 47.6%;
-  top: 6.4%;
-  width: 22.3%;
+  left: 40.8%;   /* centered: (50% - width/2) */
+  top: 16.6%;
+  width: 18.4%;
   aspect-ratio: 749 / 260;
   display: block;
   filter:
@@ -67,6 +76,7 @@ html, body {
     drop-shadow(0 2px 6px rgba(40, 10, 0, .35));
   transition: transform .4s ease;
 }
+.logo { z-index: 1; }
 .logo:hover { transform: scale(1.03) rotate(-1deg); }
 .logo-mark {
   display: block;
@@ -94,9 +104,9 @@ html, body {
   pointer-events: none;
 }
 .hs-halo {
-  fill: rgba(255, 226, 140, .35);
+  fill: rgba(255, 226, 140, .25);
   stroke: #ffe08a;
-  stroke-width: 22;
+  stroke-width: 12;
   stroke-linejoin: round;
   opacity: 0;
   transition: opacity .35s ease;
