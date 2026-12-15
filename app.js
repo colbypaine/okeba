@@ -34,11 +34,14 @@
     { id: "volcano",  side: "left",  box: [110, 205, 460, 140],  margin: -110, scale: 1,    anchor: "top" },
     { id: "palace",   side: "right", box: [840, 84, 374, 288],   margin: -10, scale: 0.8,  anchor: "top" },
     { id: "gate",     side: "left",  box: [40, 382, 230, 398],     margin: -8,  scale: 0.72, anchor: "bottom", dy: 10 },
-    { id: "shrine",   side: "right", box: [1038, 444, 181, 282],   margin: -6,  scale: 0.78, anchor: "bottom", dy: 75 },
+    // The shrine always draws as a layer: it was moved down into the rice pond
+    // above the heron (home), and its old spot is painted out of the picture.
+    { id: "shrine",   side: "right", box: [1038, 444, 181, 282],   margin: -6,  scale: 0.78, anchor: "bottom", home: { x: 975, y: 548, k: 1 } },
     { id: "fountain", side: "left",  box: [82, 817, 271, 301], margin: -10, scale: 0.85, anchor: "bottom" },
   ];
   // Horizontal center that phone screens crop around (the dancing turtles)
   const FOCUS_X = 640;
+  const LOGO_W = W * 0.184; // matches .logo width in styles.css
   // On tall screens the frame stays inside this band, so the edge pieces are
   // either fully off screen (and slide in as layers) or not moved at all.
   // That way a piece never shows twice.
@@ -123,7 +126,11 @@
     const a = el("a", { href: s.href, "aria-label": s.name });
     a.appendChild(el("path", { d, class: "hs-halo", filter: "url(#glow)" }));
     const lit = el("g", { "clip-path": `url(#clip-${s.id})` });
-    lit.appendChild(el("image", { href: IMG, width: W, height: W, class: "hs-lit" }));
+    // light up the piece itself: its layer cut-out if it has one, else the picture
+    const LL = s.layer && LAYERS.find((l) => l.id === s.layer);
+    lit.appendChild(LL
+      ? el("image", { href: `assets/layers/${LL.id}.png`, x: LL.box[0], y: LL.box[1], width: LL.box[2], height: LL.box[3], class: "hs-lit" })
+      : el("image", { href: IMG, width: W, height: W, class: "hs-lit" }));
     a.appendChild(lit);
     a.appendChild(el("path", { d, class: "hs-hit" }));
     svg.appendChild(a);
@@ -158,18 +165,25 @@
 
   // Put every layer, hotspot and label where it belongs for this frame.
   // frame: [x0, x1] = the part of the picture (in image px) that is on screen.
+  const logoEl = document.querySelector(".logo");
   function arrange(frame) {
+    // keep the logo centered in whatever part of the picture is on screen
+    logoEl.style.left = frame
+      ? (((frame[0] + frame[1]) / 2 - LOGO_W / 2) / W) * 100 + "%"
+      : "";
     LAYERS.forEach((L) => {
       const [bx, by, bw, bh] = L.box;
-      let place = null;
+      const home = L.home || { x: bx, y: by, k: 1 };
+      const hw = bw * home.k, hh = bh * home.k;
+      let place = L.home ? { ...home } : null;
       if (frame) {
         const lo = frame[0] + L.margin, hi = frame[1] - L.margin;
-        const out = L.side === "left" ? bx < lo : bx + bw > hi;
+        const out = L.side === "left" ? home.x < lo : home.x + hw > hi;
         if (out) {
           const k = L.scale;
           const w = bw * k, h = bh * k;
           const x = L.side === "left" ? lo : hi - w;
-          let y = L.anchor === "bottom" ? by + bh - h : by;
+          let y = L.anchor === "bottom" ? home.y + hh - h : home.y;
           y += L.dy || 0;
           place = { x, y, k };
         }

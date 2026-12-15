@@ -298,24 +298,25 @@ html, body {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* ---------- Phones ---------- */
+/* ---------- Phones: everything on one line ---------- */
 @media (max-width: 720px) {
-  :root { --bar-h: 96px; }
+  :root { --bar-h: 54px; }
   .bar {
-    grid-template-columns: auto 1fr;
-    grid-template-areas: "menu menu" "play extras";
-    row-gap: 8px;
-    padding-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    gap: 2vw;
+    padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   }
-  .menu { grid-area: menu; justify-content: center; font-size: 16px; gap: 8px; }
-  .play { grid-area: play; }
-  .extras { grid-area: extras; gap: 8px; }
-  .song-title { display: none; }
-  .disc { width: 32px; height: 32px; }
-  .socials { gap: 6px; }
-  .socials a { width: 30px; height: 30px; }
-  .socials svg { width: 15px; height: 15px; }
-  .join { font-size: 14px; padding: 8px 12px 9px; }
+  .play { padding: 0; gap: 0; flex: none; }
+  .play-text { display: none; }
+  .disc { width: 30px; height: 30px; }
+  .menu { font-size: clamp(9px, 2.85vw, 14px); gap: 1.5vw; flex: none; }
+  .menu span { display: none; }
+  .extras { gap: 1.6vw; flex: none; }
+  .socials { gap: 1.2vw; }
+  .socials a { width: 25px; height: 25px; border-width: 1px; }
+  .socials svg { width: 13px; height: 13px; }
+  .join { font-size: clamp(9px, 2.8vw, 13px); padding: 6px 2.2vw 7px; white-space: nowrap; }
   .signup { right: 12px; left: 12px; width: auto; }
 }
 
