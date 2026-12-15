@@ -204,6 +204,9 @@ html, body {
 .menu a { color: var(--cream); text-decoration: none; }
 .menu a:hover, .menu a:focus-visible { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
 
+.hotspots image.hs-sil { fill: none; stroke: none; }
+.hotspots image.hs-lit { pointer-events: none; }
+
 /* the lily pad keeps glowing while music plays */
 .hotspots a.playing .hs-halo { opacity: 1; }
 .hotspots a.playing .hs-lit { opacity: 1; }
