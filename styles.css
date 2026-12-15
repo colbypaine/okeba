@@ -208,6 +208,8 @@ html, body {
 .hotspots a.playing .hs-halo { opacity: 1; }
 .hotspots a.playing .hs-lit { opacity: 1; }
 .label.playing { opacity: 1; }
+.label .sym { color: var(--gold); font-size: .8em; }
+@media (hover: none) { .label .sym { display: none; } }
 
 .extras { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 14px; }
 .socials { display: flex; gap: 10px; }
